@@ -576,6 +576,25 @@ ssh <host>                                          # admin login
 nix run --inputs-from . deploy-rs -- .#<host>       # deploy NixOS changes
 ```
 
+## 10b. App releases: the `release` user and its key (once)
+
+The apps' deploys (stoating-around's `deploy.yml`, flow-bucket's `app-deploy` flow) log in as `release`, which
+may only write `/var/lib/<app>/releases` and `sudo systemctl restart app-<app>.service`.
+
+1. The key: `ssh-keygen -t ed25519 -N "" -C ci-release -f ~/.ssh/id_ed25519_release` (no passphrase: CI uses it).
+   Done 2027-01-02.
+2. Its public half in the nixos repo (`modules/hosts/digital-ocean/common/configuration.nix`,
+   `web-apps.releaseKeys`), deployed to each host (section 10).
+3. Its private half in the stoating-around repository's `production` environment as `RELEASE_SSH_KEY`
+   (Settings > Environments > production; require your approval, allow only main). Back the file up (KeePassXC),
+   or make a new pair when it's lost.
+4. Check: `ssh -i ~/.ssh/id_ed25519_release release@fra1-01.stoating.com -- sudo -n -l systemctl restart
+   app-stoating.service` prints the command.
+
+Gotcha: sudo matches a rule's command by the path as typed. NixOS writes `${pkgs.systemd}/bin/systemctl` (a store
+path that changes with each systemd update), while `release`'s PATH finds `/run/current-system/sw/bin/systemctl`:
+a rule with only the store path refuses `sudo systemctl ...`. web-apps allows both.
+
 ## 11. Retire an old droplet (manual, after cutover)
 
 1. Point the domain's A record at the new droplet; wait a few days.
