@@ -1,0 +1,6 @@
+{:paths ["src" "resources"]
+ :deps {integrant/integrant  {:mvn/version "1.0.1"}
+        metosin/malli        {:mvn/version "0.20.1"}
+        ;; logging for the backend and Datomic Local, to stderr (systemd's journal in production)
+        org.slf4j/slf4j-simple {:mvn/version "2.0.18"}}
+ :aliases {:test {:extra-paths ["test"]}}}

@@ -1,0 +1,48 @@
+# Release one of stoating-around's apps onto its host, by hand (Actions > Deploy > Run workflow): flow-bucket's
+# app-deploy flow, with the app's config in .github/flow/<project>/app-deploy.edn. Two jobs: build (the project's
+# tests, then its artifact; no secret) and release (after your approval in the production environment: send it,
+# make it current, check it answers, and put the old release back when it doesn't). rollback: previous makes the
+# previous release current again, building nothing.
+#
+# Needs, once: the production environment (required reviewer: you; main only) holding RELEASE_SSH_KEY, the private
+# key whose public half is in the nixos repository's web-apps.releaseKeys (the host's release user).
+#
+# A new project: its folder under .github/flow/ and an entry in the options below.
+
+name: Deploy
+run-name: Deploy ${{ inputs.project }}${{ inputs.rollback == 'previous' && ' (rollback)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: The app to release
+        type: choice
+        options: [stoating, zacharyrslade]
+        required: true
+      rollback:
+        description: no (release this commit), or previous (make the previous release current again)
+        type: choice
+        options: ["no", previous]
+        default: "no"
+
+# One release per app at a time; the two apps never wait for each other.
+concurrency:
+  group: deploy-${{ inputs.project }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      id-token: write
+    # Pinned to a flow-bucket commit; move it on purpose.
+    uses: stoating/flow-bucket/.github/workflows/app-deploy.yml@82caf3cfcabaf48e9bdd9630d196fca9d3debcea # 2027-01-02
+    with:
+      config: .github/flow/${{ inputs.project }}/app-deploy.edn
+      rollback: ${{ inputs.rollback }}
+    secrets:
+      ssh-key: ${{ secrets.RELEASE_SSH_KEY }}

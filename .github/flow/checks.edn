@@ -1,0 +1,9 @@
+;; stoating-around's checks, run by flow-bucket's checks flow (.github/workflows/checks.yml) on every push to main
+;; and every pull request. The same as `bb ci` runs here.
+{:repo "stoating/stoating-around"
+ :checks [{:id :poly  :name "Polylith workspace check"     :run ["clojure" "-M:poly" "check"]}
+          {:id :jvm   :name "Tests on the JVM (poly)"      :run ["clojure" "-M:poly" "test" ":all"]}
+          {:id :cljs  :name "ClojureScript tests in Node"  :run ["clojure" "-M:cljs:dev:test" "-m" "shadow.cljs.devtools.cli" "compile" "test"]}
+          {:id :bb    :name "Tests of the babashka scripts" :run ["bb" "test:bb"]}
+          {:id :lint  :name "Lint"                         :run ["clj-kondo" "--lint" "components" "bases" "projects" "development" "bb" "build.clj"]}
+          {:id :fmt   :name "Formatting"                   :run ["clojure" "-M:cljfmt" "check" "components" "bases" "projects" "development" "bb" "build.clj"]}]}

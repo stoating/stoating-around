@@ -1,0 +1,14 @@
+;; stoating's config (Aero: https://github.com/juxt/aero), per profile. Secrets come as #secret #env NAME (never
+;; printed); in production, sops-nix puts them in the service's environment. In production the service may write only
+;; /var/lib/stoating/data (the nixos repository's web-apps module), so Datomic lives there.
+{:db {:system "stoating"
+      :db-name "stoating"
+      :storage-dir #profile {:dev ".data/datomic"
+                             :test :mem
+                             :prod #or [#env STOATING_DATOMIC_DIR "/var/lib/stoating/data/datomic"]}}
+ :http {:port #profile {:dev 3010
+                        :test 0
+                        :prod #long #or [#env PORT 3010]}
+        :host "127.0.0.1"
+        ;; /app.css computed on every request (dev: a changed stylesheet shows without a restart), or once.
+        :live-css? #profile {:dev true :default false}}}

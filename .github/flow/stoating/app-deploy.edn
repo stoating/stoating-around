@@ -1,0 +1,22 @@
+;; stoating's release onto fra1-01 (the nixos repository's web-apps.instances.stoating), by flow-bucket's app-deploy
+;; flow: .github/workflows/deploy.yml with project stoating. From your machine, with your own copy of the release key:
+;;   bb --config ../flow-bucket/bb.edn flow-run app-deploy .github/flow/stoating/app-deploy.edn \
+;;      --overrides '{:identity "~/.ssh/id_ed25519_release" :key-source nil}'
+{:app "stoating"
+ :kind :file                          ; the jar
+ :build [{:id :test :name "stoating's tests (poly)" :run ["clojure" "-M:poly" "test" "project:stoating" ":all"]}
+         {:id :build :name "The jar (the app compiled for release inside)" :run ["clojure" "-T:build" "uber-stoating"]}]
+ :artifact "target/stoating/stoating.jar"
+ :as "stoating.jar"                   ; web-apps runs current/<app>.jar
+ :node "fra1-01"
+ :domain "stoating.com"              ; fra1-01.stoating.com: the host's address
+ ;; fra1-01's SSH host key: public, pinned (the same as the nixos repository's nixos-deploy config)
+ :host-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVbAM8bLgrBm5w8brOfhyD0YzsKwfaFg3grmBODXSFK"
+ :release-user "release"             ; the nixos repo's web-apps module: release may write the releases,
+ :releases "/var/lib/{app}/releases" ; which it keeps here, and restart app-<app>.service
+ :current-link "current"             ; what nginx serves, or the service runs from (web-apps)
+ :previous-link "previous"
+ :service "app-{app}.service"
+ :key-source "env:RELEASE_SSH_KEY"   ; the production environment's RELEASE_SSH_KEY
+ :health "https://staging.stoating.com/healthz"
+ :logging :standard}                 ; the logs of a public repository are public: no traces

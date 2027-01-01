@@ -1,0 +1,112 @@
+{:paths ["bb"]
+ :tasks
+ {:requires ([babashka.process :as p]
+             [tasks])
+
+  ;; --- development: one project at a time (devenv up stoating | devenv up zrs) ---
+  backend
+  {:doc "The backend REPL on ClojureStorm (FlowStorm records every stoating.* call): nREPL on 7888 (.nrepl-port), the system started (http://localhost:3010)"
+   :task (tasks/backend)}
+
+  frontend
+  {:doc "The shadow-cljs watcher for the app (ClojureScriptStorm), hot-reloading what the backend serves, and Portfolio (http://localhost:3030); its nREPL on 9000"
+   :task (tasks/frontend)}
+
+  zrs
+  {:doc "The zacharyrslade REPL on ClojureStorm: nREPL on 7889 (.nrepl-port), its dev server started (http://localhost:3020)"
+   :task (tasks/zrs)}
+
+  nrepl
+  {:doc "A plain nREPL with every brick (no FlowStorm, nothing started, no project's user namespace): clojure -M:dev:test:nrepl"
+   :task (tasks/clojure "-M:dev:test:nrepl")}
+
+  debug:clj
+  {:doc "FlowStorm's debugger on the backend REPL (bb backend must be running)"
+   :task (tasks/debugger :clj)}
+
+  debug:zrs
+  {:doc "FlowStorm's debugger on the zacharyrslade REPL (bb zrs must be running)"
+   :task (tasks/debugger :zrs)}
+
+  debug:cljs
+  {:doc "FlowStorm's debugger on the browser app (bb frontend must be running, the app open)"
+   :task (tasks/debugger :cljs)}
+
+  ;; --- checks (bb ci runs them all, as CI does) ---
+  test
+  {:doc "Every test: the bricks' on the JVM (poly), in Node (ClojureScript), and bb/'s"
+   :depends [test:clj test:cljs test:bb]}
+
+  test:clj
+  {:doc "The bricks' tests on the JVM, by poly (clj and cljc)"
+   :task (tasks/clojure "-M:poly" "test" ":all")}
+
+  test:cljs
+  {:doc "The ClojureScript tests (cljs and cljc) in Node: shadow-cljs's :test build"
+   :task (tasks/clojure "-M:cljs:dev:test" "-m" "shadow.cljs.devtools.cli" "compile" "test")}
+
+  test:bb
+  {:doc "The tests of the babashka scripts in bb/"
+   :extra-paths ["bb"]
+   :requires ([clojure.test :as t] [agent-config-test] [hooks-test])
+   :task (let [{:keys [fail error]} (t/run-tests 'agent-config-test 'hooks-test)]
+           (when (pos? (+ fail error)) (System/exit 1)))}
+
+  check
+  {:doc "Polylith's workspace check: bricks only use each other through interfaces, projects are complete"
+   :task (tasks/clojure "-M:poly" "check")}
+
+  lint
+  {:doc "clj-kondo over every source"
+   :task (tasks/lint)}
+
+  fmt
+  {:doc "Format every source (cljfmt fix)"
+   :task (tasks/cljfmt "fix")}
+
+  fmt:check
+  {:doc "Check the formatting (cljfmt check)"
+   :task (tasks/cljfmt "check")}
+
+  ci
+  {:doc "What CI checks: check, lint, fmt:check, test"
+   :depends [check lint fmt:check test]}
+
+  ;; --- builds ---
+  build:stoating
+  {:doc "target/stoating/stoating.jar: the backend with the app compiled for release"
+   :task (tasks/clojure "-T:build" "uber-stoating")}
+
+  build:zrs
+  {:doc "target/zacharyrslade/: the static site"
+   :task (tasks/clojure "-T:build" "site-zrs")}
+
+  poly
+  {:doc "Polylith's tool: bb poly info, bb poly deps, ..."
+   :task (apply tasks/clojure "-M:poly" *command-line-args*)}
+
+  ;; --- git hooks (.githooks/; devenv's shell installs them) ---
+  hooks:install
+  {:doc "Use the repository's git hooks: pre-commit formats and lints what is staged, pre-push runs check and test"
+   :requires ([hooks])
+   :task (hooks/install)}
+
+  hook:pre-commit
+  {:doc "The pre-commit hook: cljfmt the staged Clojure files and stage them again, then clj-kondo them"
+   :requires ([hooks])
+   :task (hooks/pre-commit)}
+
+  hook:pre-push
+  {:doc "The pre-push hook: bb check, bb test"
+   :requires ([hooks])
+   :task (hooks/pre-push)}
+
+  ;; --- tools ---
+  agent-config
+  {:doc "Connect coding agents to clojure-mcp: bb agent-config claude codex copilot gemini"
+   :requires ([agent-config])
+   :task (apply agent-config/-main *command-line-args*)}
+
+  clean
+  {:doc "Delete build output and caches (target, .cpcache, .shadow-cljs, the compiled app); not .data/"
+   :task (tasks/clean)}}}

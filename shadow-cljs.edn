@@ -1,0 +1,48 @@
+;; The ClojureScript builds, on deps.edn's :cljs, :dev and :test aliases (shadow-cljs reads the classpath from there).
+;; bb frontend watches :app (with ClojureScriptStorm, for FlowStorm) and :portfolio; bb test:cljs runs :test in Node.
+{:deps {:aliases [:cljs :dev :test :portfolio]}
+ :nrepl {:port 9000}
+ ;; Portfolio's page (target/portfolio/public) and its own assets (classpath:public, from its jar).
+ :dev-http {3030 ["target/portfolio/public" "classpath:public"]}
+ :builds
+ {:app {:target :browser
+        ;; On the backend's classpath (the base's resources): the backend serves it, in dev and in the jar.
+        :output-dir "bases/stoating-frontend/resources/public/js"
+        :asset-path "/js"
+        :modules {:main {:init-fn stoating.stoating-frontend.core/init}}
+        ;; dev.css writes the backend's CSS here when a stylesheet changes; shadow tells the open page, which
+        ;; swaps in /app.css again (no reload, state kept).
+        :devtools {:preloads [flow-storm.storm-preload]
+                   :watch-dir "target/dev-css"}}
+
+  ;; Portfolio: every brick's scenes (deps.edn's :portfolio alias), at http://localhost:3030. Every element is built
+  ;; here first, as a scene, then used in a page (AGENTS.md). The hook writes the scenes' /app.css: the base styles,
+  ;; and each app's theme under a class, switched from Portfolio's background menu.
+  :portfolio {:target :portfolio
+              :runner-ns dev.portfolio
+              :output-dir "target/portfolio/public/js"
+              :asset-path "/js"
+              :html-file {:path "target/portfolio/public/index.html" :title "stoating-around: Portfolio"}
+              :build-hooks [(dev.portfolio-css/hook)]
+              :portfolio.ui/config
+              {:css-paths ["/app.css"]
+               :background/options
+               [{:id :default :title "stoating.styles defaults" :value {}}
+                {:id :stoating :title "stoating"
+                 :value {:background/document-class "theme-stoating"}}
+                {:id :stoating-dark :title "stoating, dark"
+                 :value {:background/document-class "theme-stoating-dark"}}
+                {:id :zrs :title "zacharyrslade"
+                 :value {:background/document-class "theme-zrs"}}]
+               :background/default-option-id :stoating}
+              ;; The preload as in :app: bb frontend compiles on ClojureScriptStorm, whose recording needs it.
+              ;; :watch-dir: the hook rewrites app.css when a stylesheet is saved; shadow tells Portfolio, which swaps
+              ;; it into the open scene.
+              :devtools {:preloads [flow-storm.storm-preload]
+                         :reload-strategy :full
+                         :watch-dir "target/portfolio/public"}}
+
+  :test {:target :node-test
+         :output-to "target/cljs-test/test.js"
+         :ns-regexp "-test$"
+         :autorun true}}}

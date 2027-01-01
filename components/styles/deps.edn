@@ -1,0 +1,3 @@
+{:paths ["src"]
+ :deps {garden/garden {:mvn/version "1.3.10"}}
+ :aliases {:test {:extra-paths ["test"]}}}

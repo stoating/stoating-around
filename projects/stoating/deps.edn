@@ -1,0 +1,13 @@
+;; stoating.com: the backend (API, Datomic) serving the single-page app, as one jar (clojure -T:build uber-stoating).
+{:deps {org.clojure/clojure        {:mvn/version "1.12.5"}
+        stoating/config            {:local/root "../../components/config"}
+        stoating/db                {:local/root "../../components/db"}
+        stoating/http              {:local/root "../../components/http"}
+        stoating/secret            {:local/root "../../components/secret"}
+        stoating/styles            {:local/root "../../components/styles"}
+        stoating/ui                {:local/root "../../components/ui"}
+        stoating/dispatch          {:local/root "../../components/dispatch"}
+        stoating/stoating-backend  {:local/root "../../bases/stoating-backend"}
+        stoating/stoating-frontend {:local/root "../../bases/stoating-frontend"}}
+ :aliases {:test {:extra-paths []
+                  :extra-deps {}}}}

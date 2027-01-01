@@ -1,0 +1,8 @@
+{
+  "name": "stoating-around",
+  "private": true,
+  "description": "npm packages for the dev tools only (the app itself has none): snabbdom, for Portfolio's UI (through dumdom).",
+  "devDependencies": {
+    "snabbdom": "3.5.1"
+  }
+}

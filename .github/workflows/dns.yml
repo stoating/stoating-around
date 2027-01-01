@@ -1,0 +1,34 @@
+# A domain's DNS records, as .github/flow/dns/<domain>.edn says (flow-bucket's dns flow), by hand: Actions > DNS >
+# Run workflow. Two jobs, each approved in the production environment: plan (shows what would change), apply.
+# Needs the production environment's DO_TOKEN (a DigitalOcean token allowed only domain records: read and write).
+
+name: DNS
+run-name: DNS ${{ inputs.domain }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: The domain, with its config in .github/flow/dns/
+        type: choice
+        options: [stoating.com]
+        required: true
+
+concurrency:
+  group: dns-${{ inputs.domain }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dns:
+    permissions:
+      contents: read
+      id-token: write
+    # Pinned to a flow-bucket commit; move it on purpose.
+    uses: stoating/flow-bucket/.github/workflows/dns.yml@82caf3cfcabaf48e9bdd9630d196fca9d3debcea # 2027-01-02
+    with:
+      config: .github/flow/dns/${{ inputs.domain }}.edn
+    secrets:
+      digitalocean-token: ${{ secrets.DO_TOKEN }}

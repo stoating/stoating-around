@@ -1,0 +1,4 @@
+{:paths ["src"]
+ :deps {no.cjohansen/nexus     {:mvn/version "2026.06.4"}
+        no.cjohansen/replicant {:mvn/version "2026.06.2"}}
+ :aliases {:test {:extra-paths ["test"]}}}

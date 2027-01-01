@@ -1,0 +1,24 @@
+;; zacharyrslade's release onto fra1-01 (the nixos repository's web-apps.instances.zacharyrslade), by flow-bucket's
+;; app-deploy flow: .github/workflows/deploy.yml with project zacharyrslade. From your machine, with your own copy of
+;; the release key:
+;;   bb --config ../flow-bucket/bb.edn flow-run app-deploy .github/flow/zacharyrslade/app-deploy.edn \
+;;      --overrides '{:identity "~/.ssh/id_ed25519_release" :key-source nil}'
+{:app "zacharyrslade"
+ :kind :folder                        ; the site's files
+ :build [{:id :test :name "zacharyrslade's tests (poly)" :run ["clojure" "-M:poly" "test" "project:zacharyrslade" ":all"]}
+         {:id :build :name "The static site" :run ["clojure" "-T:build" "site-zrs"]}]
+ :artifact "target/zacharyrslade"
+ :node "fra1-01"
+ :domain "stoating.com"              ; fra1-01.stoating.com: the host's address
+ ;; fra1-01's SSH host key: public, pinned (the same as the nixos repository's nixos-deploy config)
+ :host-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVbAM8bLgrBm5w8brOfhyD0YzsKwfaFg3grmBODXSFK"
+ :release-user "release"             ; the nixos repo's web-apps module: release may write the releases,
+ :releases "/var/lib/{app}/releases" ; which it keeps here, and restart app-<app>.service
+ :current-link "current"             ; what nginx serves, or the service runs from (web-apps)
+ :previous-link "previous"
+ :service nil                        ; nginx serves current/ as it is
+ :key-source "env:RELEASE_SSH_KEY"   ; the production environment's RELEASE_SSH_KEY
+ :health "https://staging.zacharyrslade.com/"
+ ;; the site links its stylesheet; the host's placeholder page (which also answers 200) doesn't
+ :health-contains "/app.css"
+ :logging :standard}

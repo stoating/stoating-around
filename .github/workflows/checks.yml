@@ -1,0 +1,31 @@
+# stoating-around's checks on every push to main and every pull request: the Polylith check, every brick's tests
+# (JVM and Node), the babashka scripts' tests, lint and formatting, listed in .github/flow/checks.edn. It runs
+# flow-bucket's checks flow, pinned to a commit. Run by hand (Actions > this workflow > Run workflow), overrides
+# change the context for that run, e.g. {:only [:jvm]}.
+
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      overrides:
+        description: EDN merged over .github/flow/checks.edn, e.g. {:only [:jvm]}
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    permissions:
+      contents: read
+      id-token: write
+    # Pinned to a flow-bucket commit; move it on purpose.
+    uses: stoating/flow-bucket/.github/workflows/checks.yml@82caf3cfcabaf48e9bdd9630d196fca9d3debcea # 2027-01-02
+    with:
+      config: .github/flow/checks.edn
+      overrides: ${{ inputs.overrides || '' }}

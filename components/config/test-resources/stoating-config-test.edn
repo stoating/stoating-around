@@ -1,0 +1,2 @@
+{:port #profile {:dev 3010 :prod #long #or [#env STOATING_TEST_PORT 8080]}
+ :token #secret #or [#env STOATING_TEST_TOKEN "dev-token"]}

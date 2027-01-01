@@ -1,0 +1,100 @@
+;; The development project (Polylith): every brick (:dev) and its tests (:test), so one REPL can work on every
+;; project; a profile per project for what would clash on the classpath (:+stoating, :+zrs: each project's own user
+;; namespace and REPL helpers); the ClojureScript toolchain (:cljs); and the tools. What each deployable project
+;; contains is projects/<project>/deps.edn (the builds and poly test read those). See AGENTS.md.
+{:deps {org.clojure/clojure {:mvn/version "1.12.5"}}
+
+ :aliases
+ {;; Every brick.
+  :dev {:extra-deps {stoating/config            {:local/root "components/config"}
+                     stoating/db                {:local/root "components/db"}
+                     stoating/dispatch          {:local/root "components/dispatch"}
+                     stoating/http              {:local/root "components/http"}
+                     stoating/secret            {:local/root "components/secret"}
+                     stoating/styles            {:local/root "components/styles"}
+                     stoating/ui                {:local/root "components/ui"}
+                     stoating/stoating-backend  {:local/root "bases/stoating-backend"}
+                     stoating/stoating-frontend {:local/root "bases/stoating-frontend"}
+                     stoating/zrs-site          {:local/root "bases/zrs-site"}
+
+                     djblue/portal              {:mvn/version "0.66.0"}}}
+
+  ;; Every brick's tests (tools.deps doesn't take them from :local/root deps).
+  :test {:extra-paths ["components/config/test" "components/config/test-resources"
+                       "components/db/test"
+                       "components/dispatch/test"
+                       "components/http/test" "components/http/test-resources"
+                       "components/secret/test"
+                       "components/styles/test"
+                       "components/ui/test"
+                       "bases/stoating-backend/test"
+                       "bases/stoating-frontend/test"
+                       "bases/zrs-site/test"]}
+
+  ;; Portfolio (https://github.com/cjohansen/portfolio): each brick's scenes (its scenes/ folder, *-scenes
+  ;; namespaces) and the runner. bb frontend watches it beside the app: http://localhost:3030.
+  :portfolio {:extra-deps {no.cjohansen/portfolio {:mvn/version "2026.03.1"}}
+              :extra-paths ["development/portfolio/src"
+                            "components/ui/scenes"
+                            "bases/stoating-frontend/scenes"]}
+
+  ;; Polylith profiles: each project's REPL helpers (development/<project>/src), which clash (each has a user
+  ;; namespace), so one at a time. bb backend runs :+stoating, bb zrs runs :+zrs; poly's default is stoating.
+  :+stoating {:extra-paths ["development/stoating/src"]
+              ;; dev.css: live CSS, watching the stylesheets' files (native on macOS, inotify on Linux/WSL)
+              :extra-deps {io.methvin/directory-watcher {:mvn/version "0.19.1"}}}
+  :+zrs {:extra-paths ["development/zrs/src"]}
+
+  ;; ClojureScript and shadow-cljs (bb frontend, bb test:cljs, the jar's release build), with :dev and :test but no
+  ;; profile: shadow would load that profile's user namespace, and with it the backend.
+  ;; The JVM option silences JDK 25's warning about the Closure Compiler's use of sun.misc.Unsafe.
+  :cljs {:extra-deps {org.clojure/clojurescript {:mvn/version "1.12.145"}
+                      thheller/shadow-cljs      {:mvn/version "3.4.11"
+                                                 :exclusions [org.clojure/clojurescript]}}
+         :jvm-opts ["--sun-misc-unsafe-memory-access=allow"]}
+
+  ;; An nREPL with CIDER's middleware, writing .nrepl-port (what clojure-mcp connects through):
+  ;; clojure -M:dev:test:nrepl (add :+stoating or :+zrs for that project's user namespace)
+  :nrepl {:extra-deps {nrepl/nrepl       {:mvn/version "1.8.0"}
+                       cider/cider-nrepl {:mvn/version "0.64.1"}}
+          :main-opts ["-m" "nrepl.cmdline" "--middleware" "[cider.nrepl/cider-middleware]"]}
+
+  ;; FlowStorm (https://www.flow-storm.org): ClojureStorm in place of Clojure, recording every stoating.* function
+  ;; call, with its nREPL middleware. bb backend runs the REPL with it; bb debug:clj opens the debugger.
+  :storm {:classpath-overrides {org.clojure/clojure nil}
+          :extra-deps {com.github.flow-storm/clojure        {:mvn/version "1.12.5-1"}
+                       com.github.flow-storm/flow-storm-dbg {:mvn/version "4.6.0"}
+                       nrepl/nrepl                          {:mvn/version "1.8.0"}
+                       cider/cider-nrepl                    {:mvn/version "0.64.1"}}
+          :jvm-opts ["-Dclojure.storm.instrumentEnable=true"
+                     "-Dclojure.storm.instrumentOnlyPrefixes=stoating."]
+          :main-opts ["-m" "nrepl.cmdline"
+                      "--middleware" "[flow-storm.nrepl.middleware/wrap-flow-storm cider.nrepl/cider-middleware]"]}
+
+  ;; ClojureScriptStorm for the browser build (bb frontend), and the debugger UIs.
+  :storm-cljs {:classpath-overrides {org.clojure/clojurescript nil}
+               :extra-deps {com.github.flow-storm/clojurescript   {:mvn/version "1.12.145-1"}
+                            com.github.flow-storm/flow-storm-inst {:mvn/version "4.6.0"}}
+               :jvm-opts ["-Dcljs.storm.instrumentEnable=true"
+                          "-Dcljs.storm.instrumentOnlyPrefixes=stoating."]}
+  :storm-ui {:extra-deps {com.github.flow-storm/flow-storm-dbg {:mvn/version "4.6.0"}}
+             :exec-fn flow-storm.debugger.main/start-debugger}
+
+  ;; clojure-mcp, pinned and resolved per-repo (no user-level tool install). :replace-deps keeps its deps apart from
+  ;; ours; it reaches the project through the running nREPL (.nrepl-port). Each developer connects their agents with
+  ;; `agent-config <agent>` in the devenv shell.
+  :mcp {:replace-deps {io.github.bhauman/clojure-mcp {:git/tag "v0.7.0" :git/sha "bbb0a9f"}}
+        :replace-paths []
+        :exec-fn clojure-mcp.main/start
+        :exec-args {:config-profile :cli-assist}}
+
+  ;; Polylith's tool: clojure -M:poly info | check | test
+  :poly {:extra-deps {polylith/clj-poly {:mvn/version "0.3.32"}}
+         :main-opts ["-m" "polylith.clj.core.poly-cli.core"]}
+
+  ;; clojure -T:build uber-stoating | site-zrs (see build.clj)
+  :build {:deps {io.github.clojure/tools.build {:git/tag "v0.10.14" :git/sha "1176afd"}}
+          :ns-default build}
+
+  :cljfmt {:replace-deps {dev.weavejester/cljfmt {:mvn/version "0.16.4"}}
+           :main-opts ["-m" "cljfmt.main"]}}}

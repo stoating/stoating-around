@@ -1,0 +1,11 @@
+;; stoating.com's records for the apps, as .github/workflows/dns.yml (flow-bucket's dns flow) makes them. Only the
+;; records named here are touched: the host's own (fra1-01.stoating.com) is the nixos repository's, set when it was
+;; provisioned. From your machine (the plan reads, then the run pauses before applying):
+;;   DIGITALOCEAN_TOKEN="$(doctl auth token)" bb --config ../flow-bucket/bb.edn flow-run dns \
+;;     .github/flow/dns/stoating.com.edn
+;; Still by hand until the cutover: the apex and www (the old droplet; then "@" -> fra1-01's address), and the unused
+;; MailerSend SPF record (name it with its exact :data and :absent true: without :data, every TXT on "@" goes).
+{:domain "stoating.com"
+ :ttl 300
+ :records [{:type "A" :name "staging" :data "164.92.237.226"}] ; staging.stoating.com: fra1-01 (the nixos repo's hosts.json)
+ :logging :standard}                                          ; the logs of a public repository are public

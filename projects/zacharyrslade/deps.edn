@@ -1,0 +1,7 @@
+;; zacharyrslade.com: static files, generated at build time (clojure -T:build site-zrs). No process runs it.
+{:deps {org.clojure/clojure {:mvn/version "1.12.5"}
+        stoating/styles     {:local/root "../../components/styles"}
+        stoating/ui         {:local/root "../../components/ui"}
+        stoating/zrs-site   {:local/root "../../bases/zrs-site"}}
+ :aliases {:test {:extra-paths []
+                  :extra-deps {}}}}

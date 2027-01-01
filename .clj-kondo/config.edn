@@ -1,0 +1,5 @@
+{:lint-as {portfolio.replicant/defscene clojure.core/def}
+ :linters {:unresolved-namespace {:exclude [js]}
+           :redundant-fn-wrapper {:level :off}}
+ ;; Each project's REPL has its own user namespace (development/<project>/src/user.clj); only one is loaded at a time.
+ :config-in-ns {user {:linters {:redefined-var {:level :off}}}}}
