@@ -44,7 +44,9 @@ components/              generic building blocks, each behind stoating.<name>.in
 bases/                   what a project runs, wiring components together:
   stoating-backend       the Integrant system (db, http), the API routes, the schema, the jar's main
   stoating-frontend      the browser app: actions (cljc), views (cljc), core (cljs), index.html
-  zrs-site               the static site: content (cljc), views (cljc), the generator
+  zrs-site               the static site: content (cljc, EN/DE side by side), views (cljc), its stylesheet, icons
+                         and shapes, images (resources/zrs_site/public), the generator
+  zrs-frontend           the static site's one script: the stoats on its canvas (shadow's :zrs build)
 projects/                what is deployed: stoating (jar), zacharyrslade (static files)
 development/<project>/src  each project's REPL helpers (its own user namespace):
   stoating               user (start!, stop!, portal!), dev.system, dev.css (live CSS)
@@ -139,7 +141,7 @@ with `.envrc`), then:
 
 `bb frontend` watches the Portfolio build beside the app: **http://localhost:3030**. A brick's scenes live in its
 `scenes/` folder, in `*-scenes` namespaces (cljs, `portfolio.replicant/defscene`): `components/ui/scenes`,
-`bases/stoating-frontend/scenes`. deps.edn's `:portfolio` alias lists each folder: add a new brick's there. Scenes
+`bases/stoating-frontend/scenes`, `bases/zrs-site/scenes`. deps.edn's `:portfolio` alias lists each folder: add a new brick's there. Scenes
 aren't part of any project, so no build ships them.
 
 - Everything updates live. Saving a scene or a brick's cljs/cljc re-renders it. The scenes' CSS is `/app.css` there,

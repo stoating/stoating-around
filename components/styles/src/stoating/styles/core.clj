@@ -65,7 +65,11 @@
     [:&:disabled {:opacity 0.5 :cursor "not-allowed"}]]
    [:.button-primary {:background (var-ref :color/accent) :color (var-ref :color/accent-text)}]
    [:.button-quiet {:background "transparent" :color (var-ref :color/accent)}]
-   [:.link {:color (var-ref :color/accent)}]])
+   [:.link {:color (var-ref :color/accent)}]
+   [:.icon {:width "1em" :height "1em" :vertical-align "-0.125em" :flex-shrink 0}]
+   [:.morphing-svg {:display "block" :width "100%" :height "auto"}]
+   [:.meter {:height "0.75rem" :border-radius "9999px" :background (var-ref :color/border) :overflow "hidden"}]
+   [:.meter-fill {:height "100%" :border-radius "9999px" :background (var-ref :color/accent)}]])
 
 (defn css
   [{:keys [theme dark-theme rules]}]

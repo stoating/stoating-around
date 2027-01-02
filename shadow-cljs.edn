@@ -2,8 +2,9 @@
 ;; bb frontend watches :app (with ClojureScriptStorm, for FlowStorm) and :portfolio; bb test:cljs runs :test in Node.
 {:deps {:aliases [:cljs :dev :test :portfolio]}
  :nrepl {:port 9000}
- ;; Portfolio's page (target/portfolio/public) and its own assets (classpath:public, from its jar).
- :dev-http {3030 ["target/portfolio/public" "classpath:public"]}
+ ;; Portfolio's page (target/portfolio/public), its own assets (classpath:public, from its jar), and zacharyrslade's
+;; images, for its scenes (classpath:zrs_site/public).
+ :dev-http {3030 ["target/portfolio/public" "classpath:public" "classpath:zrs_site/public"]}
  :builds
  {:app {:target :browser
         ;; On the backend's classpath (the base's resources): the backend serves it, in dev and in the jar.
@@ -15,7 +16,15 @@
         :devtools {:preloads [flow-storm.storm-preload]
                    :watch-dir "target/dev-css"}}
 
-  ;; Portfolio: every brick's scenes (deps.edn's :portfolio alias), at http://localhost:3030. Every element is built
+;; zacharyrslade.com's script (the stoats), zrs-frontend. bb zrs's dev server serves target/zrs-frontend/js at
+  ;; /js; clojure -T:build site-zrs compiles it for release and copies it into the site.
+  :zrs {:target :browser
+        :output-dir "target/zrs-frontend/js"
+        :asset-path "/js"
+        :modules {:main {:init-fn stoating.zrs-frontend.core/init}}
+        :devtools {:preloads [flow-storm.storm-preload]}}
+
+    ;; Portfolio: every brick's scenes (deps.edn's :portfolio alias), at http://localhost:3030. Every element is built
   ;; here first, as a scene, then used in a page (AGENTS.md). The hook writes the scenes' /app.css: the base styles,
   ;; and each app's theme under a class, switched from Portfolio's background menu.
   :portfolio {:target :portfolio

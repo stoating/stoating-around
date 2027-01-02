@@ -7,7 +7,8 @@
      (ui/card {:title \"Counter\"}
        [:p \"Clicked \" 3 \" times\"]
        (ui/button {:label \"+1\" :actions [[:counter/inc]]})))"
-  (:require [stoating.ui.elements :as elements]))
+  (:require [stoating.ui.elements :as elements]
+            [stoating.ui.graphics :as graphics]))
 
 (defn page
   "A whole page: a header with `opts`' :title and :nav links ({:href :label :current?}), then `content`."
@@ -34,3 +35,22 @@
   "`content` stacked vertically with even spacing."
   [& content]
   (apply elements/stack content))
+
+(defn icon
+  "An inline SVG icon, as tall as the text around it and in its colour. `opts`' :icon is the drawing, {:view-box
+   \"0 0 512 512\" :children [[:path {:d \"...\"}]]}; :label names it for screen readers (without one it is
+   decoration, hidden from them); :class adds classes (one, or a collection)."
+  [opts]
+  (graphics/icon opts))
+
+(defn morphing-svg
+  "A decorative SVG of layered shapes, drawn in order, each morphing through its :paths and back, forever (SVG's own
+   animation: no JavaScript). `opts`: :view-box, :layers [{:paths [\"M0 0...\" \"M0 1...\"] :fill \"#123\"
+   :duration-ms 8000 :transform \"translate(10 10)\"}] (one path: it stays still), :preserve-aspect-ratio, :class (one, or a collection)."
+  [opts]
+  (graphics/morphing-svg opts))
+
+(defn meter
+  "A bar filled to :value of :max, e.g. a skill's level; :label names it for screen readers."
+  [opts]
+  (graphics/meter opts))

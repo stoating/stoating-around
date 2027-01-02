@@ -2,6 +2,8 @@
 {:deps {org.clojure/clojure {:mvn/version "1.12.5"}
         stoating/styles     {:local/root "../../components/styles"}
         stoating/ui         {:local/root "../../components/ui"}
-        stoating/zrs-site   {:local/root "../../bases/zrs-site"}}
+        stoating/zrs-site   {:local/root "../../bases/zrs-site"}
+        ;; ClojureScript, compiled by shadow-cljs (the :zrs build) into the site's js/
+        stoating/zrs-frontend {:local/root "../../bases/zrs-frontend"}}
  :aliases {:test {:extra-paths []
                   :extra-deps {}}}}

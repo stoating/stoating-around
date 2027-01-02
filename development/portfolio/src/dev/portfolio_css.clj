@@ -1,6 +1,6 @@
 (ns dev.portfolio-css
   "The stylesheet Portfolio's scenes use (/app.css there): stoating.styles' defaults and base rules, then each app's
-   theme under a class on <html>, which Portfolio's background menu switches (shadow-cljs.edn: :background/options).
+   theme under a class on <html>, and zacharyrslade's own rules, which Portfolio's background menu switches (shadow-cljs.edn: :background/options).
 
    A shadow-cljs build hook on the :portfolio build. It writes the CSS on every compile, and while the build is
    watched (bb frontend) it also watches the stylesheets' folders with shadow's own file watcher: saving a stylesheet
@@ -14,7 +14,7 @@
 
 (def ^:private stylesheet-namespaces
   "In load order: each after those it builds on."
-  '[stoating.styles.core stoating.styles.interface stoating.stoating-backend.stylesheet stoating.zrs-site.build])
+  '[stoating.styles.core stoating.styles.interface stoating.stoating-backend.stylesheet stoating.zrs-site.stylesheet])
 
 (def ^:private watched-dirs
   "The folders of stylesheet-namespaces' files."
@@ -29,13 +29,14 @@
     [["html.theme-stoating" (theme 'stoating.stoating-backend.stylesheet/theme)]
      ["html.theme-stoating-dark" (merge (theme 'stoating.stoating-backend.stylesheet/theme)
                                         (theme 'stoating.stoating-backend.stylesheet/dark-theme))]
-     ["html.theme-zrs" (theme 'stoating.zrs-site.build/theme)]]))
+     ["html.theme-zrs" (theme 'stoating.zrs-site.stylesheet/theme)]]))
 
 (defn css
   []
   (let [styles (requiring-resolve 'stoating.styles.interface/css)
         theme-css (requiring-resolve 'stoating.styles.interface/theme-css)]
-    (str/join "\n" (cons (styles {})
+    ;; zacharyrslade's own rules too (its classes all start zrs-), for its sections' scenes.
+    (str/join "\n" (cons (styles {:rules @(requiring-resolve 'stoating.zrs-site.stylesheet/rules)})
                          (for [[selector theme] (themes)]
                            (theme-css selector theme))))))
 

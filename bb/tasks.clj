@@ -61,7 +61,7 @@
   (refuse-if-taken! frontend-nrepl-port "shadow-cljs's nREPL")
   (refuse-if-taken! portfolio-http-port "Portfolio")
   (run-command! ["clojure" "-M:cljs:dev:test:portfolio:storm-cljs" "-m" "shadow.cljs.devtools.cli"
-                 "watch" "app" "portfolio"]))
+                 "watch" "app" "portfolio" "zrs"]))
 
 (defn zrs
   []

@@ -16,6 +16,7 @@
                      stoating/stoating-backend  {:local/root "bases/stoating-backend"}
                      stoating/stoating-frontend {:local/root "bases/stoating-frontend"}
                      stoating/zrs-site          {:local/root "bases/zrs-site"}
+                     stoating/zrs-frontend      {:local/root "bases/zrs-frontend"}
 
                      djblue/portal              {:mvn/version "0.66.0"}}}
 
@@ -29,14 +30,16 @@
                        "components/ui/test"
                        "bases/stoating-backend/test"
                        "bases/stoating-frontend/test"
-                       "bases/zrs-site/test"]}
+                       "bases/zrs-site/test"
+                       "bases/zrs-frontend/test"]}
 
   ;; Portfolio (https://github.com/cjohansen/portfolio): each brick's scenes (its scenes/ folder, *-scenes
   ;; namespaces) and the runner. bb frontend watches it beside the app: http://localhost:3030.
   :portfolio {:extra-deps {no.cjohansen/portfolio {:mvn/version "2026.03.1"}}
               :extra-paths ["development/portfolio/src"
                             "components/ui/scenes"
-                            "bases/stoating-frontend/scenes"]}
+                            "bases/stoating-frontend/scenes"
+                            "bases/zrs-site/scenes"]}
 
   ;; Polylith profiles: each project's REPL helpers (development/<project>/src), which clash (each has a user
   ;; namespace), so one at a time. bb backend runs :+stoating, bb zrs runs :+zrs; poly's default is stoating.
