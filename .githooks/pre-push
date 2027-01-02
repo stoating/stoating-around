@@ -2,9 +2,10 @@
 # The pre-push hook: bb/hooks.clj does the work (see there). git commit/push --no-verify skips it.
 set -euo pipefail
 repo_root=$(git rev-parse --show-toplevel)
-# Editors and GUI clients run git outside the devenv shell: use its tools when they aren't on PATH.
+# Editors and GUI clients run git outside the devenv shell: put its tools first, so the pinned versions (JDK 25,
+# Clojure, bb) win over whatever else is installed.
 if [ -d "$repo_root/.devenv/profile/bin" ]; then
-  export PATH="$PATH:$repo_root/.devenv/profile/bin"
+  export PATH="$repo_root/.devenv/profile/bin:$PATH"
 fi
 if ! command -v bb >/dev/null 2>&1; then
   echo "pre-push: bb isn't on PATH: run it from the devenv shell (devenv shell), or install babashka." >&2
